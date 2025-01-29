@@ -1,0 +1,51 @@
+# @package _global_
+
+# to execute this experiment run:
+# python train.py experiment=example
+
+# all parameters below will be merged with parameters from default configurations set above
+# this allows you to overwrite only specified parameters
+defaults:
+  - override /energy: dw4
+  - override /model: efm
+  - override /model/net: egnn
+
+tags: ["DW4", "iEFM"]
+
+seed: 12345
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "dw4_efm"
+    project: "efm"
+
+model:
+  sigma_min: 1e-5
+  noise_scale_max_value: 1.3
+
+  net:
+    n_particles: 4
+    n_layers: 3
+    hidden_nf: 128
+    n_dimension: 2
+
+  partial_prior:
+    _target_: dem.energies.base_prior.MeanFreePrior
+    _partial_: true
+    n_particles: 4
+    spatial_dim: 2
+    scale: 1.0
+
+  optimizer:
+    lr: 1e-3
+
+  num_samples_to_generate_per_epoch: 1000
+  num_estimator_mc_samples: 1000
+  num_integration_steps: 30
+
+  init_from_prior: true
+  eval_batch_size: 1000
+  scheduler: null
+
+  target_clip_value: 5.0

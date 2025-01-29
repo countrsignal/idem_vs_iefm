@@ -1,0 +1,56 @@
+_target_: dem.models.efm_module.EFMLitModule
+
+optimizer:
+  _target_: torch.optim.Adam
+  _partial_: true
+  lr: 0.001
+  weight_decay: 0.0
+
+scheduler:
+  _target_: torch.optim.lr_scheduler.ReduceLROnPlateau
+  _partial_: true
+  mode: min
+  factor: 0.1
+  patience: 10
+
+defaults:
+  - net:
+      - mlp
+
+buffer:
+  _target_: dem.models.components.prioritised_replay_buffer.SimpleBuffer
+  dim: ${energy.dimensionality}
+  max_length: 10000
+  min_sample_length: 1000
+  initial_sampler: null
+  device: ${trainer.accelerator}
+  sample_with_replacement: True
+  fill_buffer_during_init: False
+  prioritize: False
+
+num_init_samples: 1024
+num_estimator_mc_samples: 100
+num_samples_to_generate_per_epoch: 1024
+num_samples_to_sample_from_buffer: 512
+num_samples_to_save: 100000
+eval_batch_size: 1024
+
+num_integration_steps: 1000
+
+sigma_min: 1e-5
+noise_scale_max_value: 80.0
+
+# compile model for faster training with pytorch 2.0
+compile: false
+
+input_scaling_factor: null
+output_scaling_factor: null
+
+partial_prior: null
+
+# initialize the buffer with samples from the prior
+init_from_prior: false
+
+# set to true for iDEM and false for pDEM
+use_buffer: true
+
